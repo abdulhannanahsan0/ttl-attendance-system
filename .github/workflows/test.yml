@@ -1,0 +1,38 @@
+name: Simulation tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Build ROM images (self-test)
+        run: python3 make_roms.py
+
+      - name: Gate-level system simulation (Proteus netlist, Uno memory)
+        run: python3 sim/run_tests.py sim/design_stage3.sdf --key-next --uno
+
+      - name: Uno memory core = ROM tables at every address
+        run: |
+          gcc -O2 -Wall sim/test_uno_core.c -o build_core
+          ./build_core fsm_lo.bin fsm_hi.bin
+
+      - name: Uno firmware on a mock Arduino
+        working-directory: sim
+        run: |
+          g++ -std=c++17 -O2 -Wall -Imock_arduino test_uno_firmware.cpp -o ../build_fw
+          ../build_fw
+
+      - name: 3D guide simulator
+        working-directory: guide
+        run: node test_sim.js

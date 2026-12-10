@@ -1,0 +1,95 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EEPROM programmer wiring</title>
+<style>
+:root{--bg:#f4f3ee;--ink:#1d2326;--mut:#626b6d;--line:#cfcec5;--panel:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+header{padding:16px 22px 8px}h1{font-size:21px;margin:0 0 4px}p{margin:0;color:var(--mut);max-width:90ch}
+#steps{display:flex;flex-wrap:wrap;gap:6px;padding:8px 22px}
+button{font:inherit;padding:6px 12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;cursor:pointer}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}button:focus-visible,input:focus-visible{outline:3px solid #2b6cb0;outline-offset:2px}
+#main{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:14px;padding:6px 22px 24px;align-items:start}
+#dia{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:auto}
+#dia svg{display:block;width:100%;min-width:900px;height:auto}
+aside{position:sticky;top:8px}#info{background:var(--ink);color:#fff;border-radius:8px;padding:12px 14px;min-height:72px;font-size:17px;font-weight:600}
+#info small{display:block;font-weight:400;font-size:14px;color:#d5dadb}
+#list{margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;max-height:62vh;overflow:auto}
+.row{display:flex;gap:9px;align-items:center;padding:6px 10px;border-bottom:1px solid #ecebe4;cursor:pointer}
+.row:hover,.row.on{background:#eef3f6}.row i{width:14px;height:14px;border-radius:3px;flex:none}.row.done span{text-decoration:line-through;color:var(--mut)}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:8px 0 0;color:var(--mut)}
+.w{fill:none;stroke-width:2.6}.hit{fill:none;stroke:transparent;stroke-width:12;cursor:pointer}
+.wire.dim .w{opacity:.13}.wire.dim circle{opacity:.13}.wire.dim .hit{pointer-events:none}.wire.on .w{stroke-width:6}
+svg text{font-family:system-ui,sans-serif;fill:var(--ink)}
+@media(max-width:1100px){#main{grid-template-columns:1fr}aside{position:static}}
+@media print{#steps,aside{display:none}#main{display:block}}
+</style></head><body>
+<header><h1>EEPROM programmer wiring</h1><p>USB unplugged and EEPROM out while wiring. Every chip has its notch at the top, seen from above. Pick a step, then click a wire or a row. Red and black tags go to the 5V and GND rails.</p></header>
+<div id="steps"></div>
+<div id="main"><div id="dia"></div><aside><div id="info" aria-live="polite"></div><div class="bar"><span id="cnt"></span><button id="clr">Clear ticks</button></div><div id="list"></div></aside></div>
+<script>
+const STEPS=['All','1 Power','2 Uno to 595','3 #1 to EEPROM','4 #2 to EEPROM','5 Uno to EEPROM'];
+const COL={1:'#c62828',2:'#8e24aa',3:'#1565c0',4:'#00796b',5:'#d9730d'};
+const BODY={};const P={};
+const uno=['D13','D12','D11','D10','D9','D8','D7','D6','D5','D4','D3','D2','A0','5V','GND'];
+const N595=['Q1','Q2','Q3','Q4','Q5','Q6','Q7','GND','QH\'','/CLR','SRCLK','RCLK','/OE','SER','Q0','VCC'];
+const NE=['A14','A12','A7','A6','A5','A4','A3','A2','A1','A0','I/O0','I/O1','I/O2','GND','I/O3','I/O4','I/O5','I/O6','I/O7','/CE','A10','/OE','A11','A9','A8','A13','/WE','VCC'];
+function dip(id,title,x,y,w,n,pitch,names){const h=n/2;BODY[id]={title,x,y:y-32,w,h:h*pitch+30,dip:1};
+ for(let p=1;p<=n;p++){const L=p<=h;P[id+'.'+p]={x:L?x:x+w,y:y+(L?p-1:n-p)*pitch,d:L?-1:1,n:p,t:names[p-1]}}}
+BODY.U={title:'Arduino Uno',x:40,y:238,w:150,h:15*42+40};
+uno.forEach((n,i)=>P['U.'+n]={x:190,y:290+i*42,d:1,n,t:''});
+dip('A','74HC595 #1',600,240,140,16,36,N595);dip('B','74HC595 #2',600,720,140,16,36,N595);dip('E','EEPROM AT28C256',1080,290,170,28,44,NE);
+const lab=k=>{const[a,b]=k.split('.');return {U:'Uno ',A:'#1 pin ',B:'#2 pin ',E:'EEPROM '}[a]+b};
+const W=[],add=(s,f,t,pts,x)=>W.push(Object.assign({s,f,t,pts},x));
+// path through lane x1, row y, lane x2
+const via=(f,x1,y,x2,t)=>{const a=P[f],b=P[t];return[[a.x,a.y],[x1,a.y],[x1,y],[x2,y],[x2,b.y],[b.x,b.y]]};
+add(2,'U.D10','A.12',via('U.D10',282,568,800,'A.12'));
+add(2,'U.D10','B.12',[[800,568],[800,P['B.12'].y],[740,P['B.12'].y]],{j:[800,568]});
+add(2,'U.D13','A.11',via('U.D13',310,554,786,'A.11'));
+add(2,'U.D13','B.11',[[786,554],[786,P['B.11'].y],[740,P['B.11'].y]],{j:[786,554]});
+add(2,'U.D11','A.14',via('U.D11',296,604,828,'A.14'));
+{const a=P['A.9'],b=P['B.14'];add(2,'A.9','B.14',[[740,a.y],[772,a.y],[772,b.y],[740,b.y]]);}
+add(3,'A.15','E.10',[[740,P['A.15'].y],[860,P['A.15'].y],[860,P['E.10'].y],[1080,P['E.10'].y]]);
+[9,8,7,6,5,4,3].forEach((e,i)=>add(3,'A.'+(i+1),'E.'+e,via('A.'+(i+1),540-i*14,166-i*14,890+i*14,'E.'+e)));
+const e2={1:24,2:21,3:23,4:2,5:26,6:1,7:22};
+const RX=p=>1330+(p-15)*13;            // right-hand lane by EEPROM pin
+const RY=p=>1054+(p-15)*13;            // matching bottom row
+for(const p in e2){const e=e2[p];add(4,'B.'+p,'E.'+e,e<14?via('B.'+p,438+p*14,e==2?1036:1046,e==2?1004:1018,'E.'+e):via('B.'+p,438+p*14,RY(e),RX(e),'E.'+e));}
+add(4,'B.15','E.25',via('B.15',844,RY(25),RX(25),'E.25'));
+[[ 'D2',11],['D3',12],['D4',13]].forEach(([d,e],i)=>add(5,'U.'+d,'E.'+e,via('U.'+d,366-i*14,676-i*20,874+i*14+30,'E.'+e)));
+[['D5',15],['D6',16],['D7',17],['D8',18],['D9',19],['A0',27]].forEach(([d,e],i)=>add(5,'U.'+d,'E.'+e,via('U.'+d,e==27?258:380+i*13,RY(e),RX(e),'E.'+e)));
+const POW=[['U.5V','+'],['U.GND','-'],['A.16','+'],['A.10','+'],['A.8','-'],['A.13','-'],['B.16','+'],['B.10','+'],['B.8','-'],['B.13','-'],['E.28','+'],['E.14','-'],['E.20','-'],['E.27','r']];
+POW.forEach(([f,r])=>add(1,f,r,null,{pow:r}));
+add(1,'caps','',null,{text:'100 nF, 5V to GND, at #1, #2 and the EEPROM (3 capacitors)'});
+const railName={'+':'5V rail','-':'GND rail','r':'10k resistor, then 5V rail'};
+const text=w=>w.text||lab(w.f)+'  →  '+(w.pow?railName[w.pow]:lab(w.t));
+const tone=w=>w.pow=='-'?'#222':COL[w.s];
+const d=p=>'M'+p.map(q=>q.join(' ')).join('L');
+const maxX=1600;let s=`<svg viewBox="0 0 ${maxX} 1250" role="img" aria-label="Wiring diagram">`;
+W.forEach((w,i)=>{if(!w.pts)return;s+=`<g class="wire" data-i="${i}"><path class="w" d="${d(w.pts)}" stroke="${COL[w.s]}" stroke-linejoin="round"/>${w.j?`<circle cx="${w.j[0]}" cy="${w.j[1]}" r="5.5" fill="${COL[w.s]}"/>`:''}<path class="hit" d="${d(w.pts)}"/></g>`});
+for(const k in BODY){const b=BODY[k];s+=`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="6" fill="${b.dip?'#2b3134':'#0b6b74'}"/>`;
+ if(b.dip)s+=`<path d="M${b.x+b.w/2-13} ${b.y}a13 13 0 0 0 26 0z" fill="#fff"/>`;
+ s+=`<text x="${b.x+b.w/2}" y="${b.y+b.h+22}" text-anchor="middle" font-weight="700" font-size="17">${b.title}</text>`;}
+for(const k in P){const p=P[k],U=k[0]=='U',tx=p.x-p.d*12;
+ s+=`<rect x="${p.d>0?p.x-2:p.x-12}" y="${p.y-5}" width="14" height="10" fill="#9aa3a5"/>`+
+ `<text x="${tx}" y="${p.y+5}" text-anchor="${p.d>0?'end':'start'}" font-size="15" font-weight="700" style="fill:#fff">${U?p.n:p.n}</text>`;
+ if(!U)s+=`<text x="${p.x-p.d*36}" y="${p.y+4}" text-anchor="${p.d>0?'end':'start'}" font-size="12" style="fill:#c9d1d3">${p.t}</text>`;}
+W.forEach((w,i)=>{if(!w.pow)return;const p=P[w.f],lbl={'+':'5V','-':'GND',r:'10k to 5V'}[w.pow],wd=w.pow=='r'?76:38,up=w.pow=='r'?-13:0;
+ const x=p.d>0?p.x+14:p.x-14-wd;
+ s+=`<g class="wire" data-i="${i}"><rect class="w hit" style="fill:${tone(w)};stroke:#fff;stroke-width:2" x="${x}" y="${p.y-10+up}" width="${wd}" height="20" rx="4"/><text x="${x+wd/2}" y="${p.y+5+up}" text-anchor="middle" font-size="12.5" font-weight="700" style="fill:#fff;pointer-events:none">${lbl}</text></g>`});
+[['U.D12'],['B.9']].forEach(([k])=>{const p=P[k];s+=`<text x="${p.x+18}" y="${p.y+5}" font-size="13" style="fill:#777">empty</text>`});
+s+='</svg>';document.getElementById('dia').innerHTML=s;
+let step=0,sel=-1,done={};try{done=JSON.parse(localStorage.eepromWiring||'{}')}catch(e){}
+const $=q=>document.querySelector(q),key=w=>w.f+'>'+w.t;
+const NOTE=['','USB unplugged. Afterwards 5V to GND must not beep.','D10 and D13 each go to both chips. D11 goes to #1 only.','Pin 15 is first, then 1 to 7.','Pin 15 is first, then 1 to 7. EEPROM pins are out of order here.','Holes 19 and 20 are neighbours: D9 must not touch GND.'];
+function draw(){document.querySelectorAll('#steps button').forEach((b,i)=>b.classList.toggle('on',i==step));
+ document.querySelectorAll('.wire').forEach(g=>{const i=+g.dataset.i,ok=sel>=0?i==sel:(!step||W[i].s==step);g.classList.toggle('dim',!ok);g.classList.toggle('on',i==sel);g.style.opacity=W[i].pow&&!ok?.25:1});
+ $('#info').innerHTML=sel>=0?text(W[sel])+`<small>Step ${STEPS[W[sel].s]}</small>`:(step?STEPS[step]+`<small>${NOTE[step]}</small>`:'Click a wire<small>It shows both ends. Tick wires off as you fit them.</small>');
+ $('#list').innerHTML='';W.forEach((w,i)=>{if(step&&w.s!=step)return;const r=document.createElement('div');r.className='row'+(done[key(w)]?' done':'')+(i==sel?' on':'');
+  r.innerHTML=`<input type="checkbox" aria-label="${text(w)}" ${done[key(w)]?'checked':''}><i style="background:${tone(w)}"></i><span>${text(w)}</span>`;
+  r.firstChild.onclick=e=>{e.stopPropagation();done[key(w)]=e.target.checked;try{localStorage.eepromWiring=JSON.stringify(done)}catch(x){}draw()};
+  r.onclick=()=>{sel=sel==i?-1:i;draw()};$('#list').append(r)});
+ $('#cnt').textContent=W.filter(w=>done[key(w)]).length+' of '+W.length+' fitted';}
+STEPS.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{step=i;sel=-1;draw()};$('#steps').append(b)});
+document.querySelectorAll('.wire').forEach(g=>g.onclick=e=>{e.stopPropagation();const i=+g.dataset.i;sel=sel==i?-1:i;draw();const o=$('.row.on');o&&o.scrollIntoView({block:'nearest'})});
+$('#dia').onclick=()=>{sel=-1;draw()};$('#clr').onclick=()=>{done={};try{localStorage.removeItem('eepromWiring')}catch(e){}draw()};
+draw();
+</script></body></html>

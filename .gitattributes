@@ -1,0 +1,5 @@
+guide/attendance-guide.html linguist-generated=true
+guide/layout.json linguist-generated=true
+guide/src/three.min.js linguist-vendored=true
+eeprom-wiring.html linguist-documentation=true
+sim/*.sdf linguist-generated=true

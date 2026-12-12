@@ -145,8 +145,8 @@
         T('t1a', 'Power on. All displays blank. Press CLR.'), T('t1b', 'Type 0: DS1 shows 0. Type 1: DS1 shows 1 while held, then DS2 DS3 show 01.'),
         T('t1c', 'Type 4 1 2 0: DS1 stays blank. After the last digit DS2 DS3 show 01 again.'), T('t1d', 'CLR, then 9 8: DS2 DS3 stay blank (98 is not on the list).')] });
       if (bn === 'F') steps.push({ title: 'Test 2 · marking, lights, lockout', test: true, items: [
-        T('t2a', 'Lecture switch: only switch 1 ON (lecture 01). MODE on entry.'), T('t2b', 'CLR, 01 4120, ENTER: green. ENTER again: nothing changes.'),
-        T('t2c', 'CLR, 01 4120, ENTER: yellow.'), T('t2d', 'CLR, 21 8816, ENTER: red and buzzer. Twice more: LOCKED lights. ENTER now does nothing.'),
+        T('t2a', 'Lecture switch: only switch 1 ON (lecture 01). MODE on entry.'), T('t2b', 'CLR, 01 3986, ENTER: green. ENTER again: nothing changes.'),
+        T('t2c', 'CLR, 01 3986, ENTER: yellow.'), T('t2d', 'CLR, 21 5718, ENTER: red and buzzer. Twice more: LOCKED lights. ENTER now does nothing.'),
         T('t2e', 'UNLOCK: the LOCKED light goes off.')] });
       if (bn === 'B') steps.push({ title: 'Test 3 · count and review', test: true, items: [
         T('t3a', 'COUNT RESET: DS4 DS5 show 00. Mark two new students: 02. A yellow or red does not change it.'),

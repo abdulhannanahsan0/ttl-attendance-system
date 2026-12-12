@@ -10,7 +10,17 @@
 #define pgm_read_byte(p) (*(const uint8_t *)(p))
 #endif
 
-#include "roster_table.h"
+/* A real class's table (make_roms.py <name>.private.csv) is gitignored and wins
+   over the sample table, which holds fake PINs. */
+#ifdef __has_include
+#  if __has_include("roster_table.private.h")
+#    include "roster_table.private.h"
+#  else
+#    include "roster_table.h"
+#  endif
+#else
+#  include "roster_table.h"
+#endif
 
 #define ST_START 0x000
 #define ST_DEAD  0x1FF

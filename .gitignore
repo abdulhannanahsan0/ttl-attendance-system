@@ -5,3 +5,6 @@ build/
 build_core
 build_fw
 guide/artifact.html
+*.private.csv
+private/
+uno_memory/roster_table.private.h

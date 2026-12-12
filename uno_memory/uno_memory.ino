@@ -17,7 +17,7 @@
 //   74HC595 #1: QA-QH = F0-F7, QH' (pin 9) -> 595 #2 SER
 //   74HC595 #2: QA = F8, QB = F9, QC = F10, QD = AD0
 //
-// Roster: edit roster.csv, run "python3 make_roms.py" (writes roster_table.h), then upload again.
+// Roster: run "python3 make_roms.py myclass.private.csv" (writes the gitignored roster_table.private.h), then upload again.
 
 #include <EEPROM.h>
 #include <avr/pgmspace.h>

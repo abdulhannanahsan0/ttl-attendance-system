@@ -1,26 +1,27 @@
 # Usage: programming, semester workflow and the Arduino programmer
 
-> **Real build v4 (no AT28C256 needed):** the Arduino Uno is the memory and replaces U4, U5 and U8.
-> Program: `uno_memory/uno_memory.ino`. Wiring: "Real build v4" in `NETLIST.md`. The EEPROM workflow
-> further down is only for the original AT28C256 build.
+> **Uno variant (not built):** an Arduino Uno can replace U4, U5 and U8 as the memory.
+> Program: `uno_memory/uno_memory.ino`. Wiring: "Alternative" in `NETLIST.md`. The EEPROM workflow
+> below is for the AT28C256 build, which is the one on the real board.
 
 | File | What it is |
 |---|---|
 | `NETLIST.md` | Main circuit, 25 ICs, pin by pin, for Proteus and the real build |
-| `roster.csv` | Your class: `roll,pin` (2-digit roll, 4-digit PIN). The included file is sample data. |
+| `roster.csv` | Sample class, `roll,pin` (2-digit roll, 4-digit PIN). Every PIN in it is fake. Put a real class in `<name>.private.csv`, which git ignores. |
 | `make_roms.py` | Turns the roster into EEPROM images and the Uno roster table, and self-tests them |
-| `uno_memory/uno_memory.ino` | **v4:** Arduino Uno program that acts as U4 + U5 + U8 (attendance kept in its EEPROM, CSV over USB) |
+| `uno_memory/uno_memory.ino` | **Uno variant:** Arduino Uno program that acts as U4 + U5 + U8 (attendance kept in its EEPROM, CSV over USB) |
 | `eeprom_tool/eeprom_tool.ino` | Arduino sketch: EEPROM programmer and reader |
 | `eeprom_host.py` | PC side: program, verify, clear, and read attendance into a CSV |
 | `../guide/attendance-guide.html` | **Interactive 3D build guide**: every part and wire hole by hole on 7 breadboards, live simulation, shopping list. Open in a browser (works offline). Rebuild with `python3 guide/build.py` |
 | `BOM.xlsx` | Shopping list: quantities, shop prices and product links (checked 17 Nov 2026) |
 | `sim/run_tests.py` | Logic-level simulation of the Proteus netlist: `python3 sim/run_tests.py --add-stage3 --key-next` |
-| `sim/test_uno_core.c`, `sim/test_uno_firmware.cpp` | v4 checks: Uno logic = ROM tables at every address; the Uno program with modelled 74HC165/595 chips. Full system: `python3 sim/run_tests.py sim/design_stage3.sdf --key-next --uno` |
+| `sim/test_uno_core.c`, `sim/test_uno_firmware.cpp` | Uno variant checks: Uno logic = ROM tables at every address; the Uno program with modelled 74HC165/595 chips. Full system: `python3 sim/run_tests.py sim/design_stage3.sdf --key-next --uno` |
 
-## Semester workflow with the Uno (v4)
+## Semester workflow with the Uno variant
 
 ```
-1. Edit roster.csv            python3 make_roms.py          (also writes uno_memory/roster_table.h)
+1. Write myclass.private.csv  python3 make_roms.py myclass.private.csv
+                              (writes the gitignored uno_memory/roster_table.private.h, which the sketch uses)
 2. Upload                     Arduino IDE: open uno_memory/uno_memory.ino, board "Arduino Uno", Upload
 3. During the semester        set the lecture DIP each class, students mark themselves
 4. Any time                   USB to a laptop, Serial Monitor at 115200 baud, type CSV
@@ -30,10 +31,10 @@
 ## Semester workflow (original AT28C256 build)
 
 ```
-1. Edit roster.csv            python3 make_roms.py
+1. Write myclass.private.csv  python3 make_roms.py myclass.private.csv   (images go to the gitignored private/)
 2. Program the state machine  python3 eeprom_host.py PORT unlock          (each new chip, once)
-                              python3 eeprom_host.py PORT write fsm_lo.bin   -> label "U4"
-                              python3 eeprom_host.py PORT write fsm_hi.bin   -> label "U5"
+                              python3 eeprom_host.py PORT write private/fsm_lo.bin   -> label "U4"
+                              python3 eeprom_host.py PORT write private/fsm_hi.bin   -> label "U5"
 3. Blank attendance chip      python3 eeprom_host.py PORT unlock
                               python3 eeprom_host.py PORT clear              -> label "U8"
 4. During the semester        set the lecture DIP each class, students mark themselves

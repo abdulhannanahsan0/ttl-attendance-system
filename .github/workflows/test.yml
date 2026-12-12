@@ -36,3 +36,23 @@ jobs:
       - name: 3D guide simulator
         working-directory: guide
         run: node test_sim.js
+
+      - name: Breadboard layout is what the checked router produces
+        working-directory: guide
+        run: |
+          python3 gen_layout.py
+          git diff --exit-code layout.json
+
+      - name: Committed ROM images match roster.csv
+        run: git diff --exit-code fsm_lo.bin fsm_hi.bin attend_blank.bin uno_memory/roster_table.h
+
+  arduino:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - run: arduino-cli core update-index && arduino-cli core install arduino:avr
+      - name: Compile the Uno memory and the EEPROM programmer for ATmega328P
+        run: |
+          arduino-cli compile --fqbn arduino:avr:uno uno_memory
+          arduino-cli compile --fqbn arduino:avr:uno eeprom_tool

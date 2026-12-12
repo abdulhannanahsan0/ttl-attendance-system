@@ -1,8 +1,8 @@
 # Password-Protected Attendance System: Proteus Netlist (v3.1, 25 ICs)
 
 **Features:** 2-digit roll number + unique 4-digit PIN · semester attendance grid (lecture × roll) in
-an EEPROM that the Arduino reads into a CSV (real build v4: the Arduino Uno itself is the memory, see
-"Real build v4" below) · review mode · live present count · 3-strike lockout ·
+an EEPROM that the Arduino reads into a CSV (an unbuilt variant uses an Arduino Uno as the memory, see
+"Alternative" below) · review mode · live present count · 3-strike lockout ·
 digit echo (blank during the PIN) · 2-digit roll display.
 
 ## How it works
@@ -29,12 +29,14 @@ digit echo (blank during the PIN) · 2-digit roll display.
 | **Real build only:** MODE switch is a 3-pin SPDT. Middle pin = `REVIEW`, ends = VCC and GND. U14 pins 12, 13 = `REVIEW`, pin 11 = `REVIEW_N` | Breadboard-friendly DPDT switches are hard to find. The spare NAND in U14 makes the inverse instead. Proteus can keep the DPDT. |
 | **Real build only:** U4/U5 pin 27 (/WE) → VCC, 330 Ω per display segment, buzzer through BC547 with 1 kΩ, 100 nF at every chip | Parts Proteus does not need. All are in `guide/` and `BOM.xlsx`. |
 
-## Real build v4: Arduino Uno as the memory (replaces U4, U5, U8)
+## Alternative: Arduino Uno as the memory (replaces U4, U5, U8)
 
-The AT28C256 is not sold in Pakistan, so the real build uses the **Arduino Uno (ATmega328P-PU)** as the
-memory and nothing else. All logic (keypad, state register U6/U7, result flip-flops, count, lockout,
-review scanning, displays) stays in 74LS chips exactly as below. The Uno only answers the questions the
-three memory chips answered:
+This variant was written in case the AT28C256 could not be bought in Pakistan. The built board uses the
+AT28C256s; this variant is verified on a PC but has not been built. An Arduino Uno (ATmega328P-PU) stands in
+for the two state-machine ROMs and the attendance memory. It returns exactly the ROM-image bytes at all
+32,768 addresses (verified on a PC), using a compressed table lookup in software. The keypad, state register
+U6/U7, result flip-flops, count, lockout, review scan clock and displays are 74LS logic, exactly as below.
+The Uno answers the questions the three memory chips answered:
 
 | Was | The Uno does | Same as before? |
 |---|---|---|

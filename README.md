@@ -132,7 +132,7 @@ Running the Proteus netlist through the timing simulator found five bugs before 
 
 ## Tools and credits
 
-Designed for EE-221 Digital Logic Design at NUST. Schematic capture and SPICE in Proteus. The simulators, the layout router and the 3D guide are Python, C++ and JavaScript written for this project; three.js is bundled under its own licence (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
+Designed for EE-221 Digital Logic Design at NUST by Abdul Hannan and Abdul Rehman ([@abd-952007](https://github.com/abd-952007)). Schematic capture and SPICE in Proteus. The simulators, the layout router and the 3D guide are Python, C++ and JavaScript written for this project; three.js is bundled under its own licence (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 
 ## License
 

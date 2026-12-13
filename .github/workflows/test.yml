@@ -39,6 +39,8 @@ jobs:
 
       - name: Breadboard layout is what the checked router produces
         working-directory: guide
+        env:
+          PYTHONHASHSEED: "0"   # the router's tie-breaks follow set order, which depends on the hash seed
         run: |
           python3 gen_layout.py
           git diff --exit-code layout.json
